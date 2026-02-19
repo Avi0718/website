@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Premium Quiz Page</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(-45deg, #1d2b64, #f8cdda, #ff512f, #dd2476);
+            background-size: 400% 400%;
+            animation: gradientBG 12s ease infinite;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        @keyframes gradientBG {
+            0% {background-position: 0% 50%;}
+            50% {background-position: 100% 50%;}
+            100% {background-position: 0% 50%;}
+        }
+
+        .quiz-container {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(15px);
+            padding: 25px;
+            border-radius: 20px;
+            width: 95%;
+            max-width: 650px;
+            color: white;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+        }
+
+        h2 {
+            text-align: center;
+        }
+
+        .timer {
+            text-align: right;
+            font-weight: bold;
+            color: yellow;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border: none;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            background: #ff9800;
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background: #ff5722;
+        }
+
+        .correct { color: #00ff7f; }
+        .wrong { color: #ff4d4d; }
+
+        .result-box {
+            margin-top: 15px;
+        }
+
+        label {
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="quiz-container">
+    <h2>🌟 School Online Quiz 🌟</h2>
+    <div class="timer">Time Left: <span id="time">60</span>s</div>
+
+    <!-- Student Details -->
+    <label>Name:</label>
+    <input type="text" id="studentName" placeholder="Enter Name">
+
+    <label>Class:</label>
+    <input type="text" id="studentClass" placeholder="Enter Class">
+
+    <label>Roll No:</label>
+    <input type="text" id="rollNo" placeholder="Enter Roll Number">
+
+    <label>Section:</label>
+    <input type="text" id="section" placeholder="Enter Section">
+
+    <form id="quizForm">
+
+        <p>1. Which language is used for Web Design?</p>
+        <input type="radio" name="q1" value="a"> Python<br>
+        <input type="radio" name="q1" value="b"> HTML<br>
+        <input type="radio" name="q1" value="c"> C++<br>
+        <input type="radio" name="q1" value="d"> Java<br>
+
+        <p>2. 20 ÷ 4 = ?</p>
+        <input type="radio" name="q2" value="a"> 6<br>
+        <input type="radio" name="q2" value="b"> 5<br>
+        <input type="radio" name="q2" value="c"> 4<br>
+        <input type="radio" name="q2" value="d"> 8<br>
+
+        <p>3. Which planet is known as Red Planet?</p>
+        <input type="radio" name="q3" value="a"> Earth<br>
+        <input type="radio" name="q3" value="b"> Mars<br>
+        <input type="radio" name="q3" value="c"> Venus<br>
+        <input type="radio" name="q3" value="d"> Jupiter<br>
+
+        <p>4. Who invented Computer?</p>
+        <input type="radio" name="q4" value="a"> Charles Babbage<br>
+        <input type="radio" name="q4" value="b"> Elon Musk<br>
+        <input type="radio" name="q4" value="c"> Bill Gates<br>
+        <input type="radio" name="q4" value="d"> Newton<br>
+
+        <p>5. CSS stands for?</p>
+        <input type="radio" name="q5" value="a"> Cascading Style Sheet<br>
+        <input type="radio" name="q5" value="b"> Computer Style Sheet<br>
+        <input type="radio" name="q5" value="c"> Creative Style Sheet<br>
+        <input type="radio" name="q5" value="d"> None<br>
+
+        <button type="button" onclick="submitQuiz()">Submit Quiz</button>
+    </form>
+
+    <div class="result-box">
+        <h3 id="result"></h3>
+        <div id="review"></div>
+    </div>
+</div>
+
+<script>
+let timeLeft = 60;
+let timer = setInterval(function(){
+    document.getElementById("time").innerText = timeLeft;
+    timeLeft--;
+    if(timeLeft < 0){
+        clearInterval(timer);
+        alert("Time Up! Auto Submit.");
+        submitQuiz();
+    }
+},1000);
+
+function submitQuiz(){
+    clearInterval(timer);
+
+    let answers = { q1:"b", q2:"b", q3:"b", q4:"a", q5:"a" };
+    let score = 0;
+    let review = "";
+
+    for(let q in answers){
+        let selected = document.querySelector('input[name="'+q+'"]:checked');
+        if(selected && selected.value === answers[q]){
+            score++;
+            review += "<p class='correct'>"+q+" Correct ✔</p>";
+        } else {
+            review += "<p class='wrong'>"+q+" Wrong ✘ (Correct Answer Highlighted)</p>";
+        }
+    }
+
+    let percent = (score/5)*100;
+
+    let name = document.getElementById("studentName").value;
+    let sClass = document.getElementById("studentClass").value;
+    let roll = document.getElementById("rollNo").value;
+    let section = document.getElementById("section").value;
+
+    document.getElementById("result").innerHTML =
+        "👤 Name: "+name+
+        "<br>🏫 Class: "+sClass+
+        "<br>🆔 Roll No: "+roll+
+        "<br>📘 Section: "+section+
+        "<br><br>🎯 Marks: "+score+"/5"+
+        "<br>📊 Percentage: "+percent+"%";
+
+    document.getElementById("review").innerHTML = review;
+}
+</script>
+
+</body>
+</html>
